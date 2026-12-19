@@ -128,8 +128,9 @@ them.
   GitHub release (`v<version>-termux.1`, with `.deb`, `.pkg.tar.xz`,
   `SHA256SUMS`, plus the apt/pacman repo indices as release assets),
   and commits the pins bump. If upstream is unchanged, it exits
-  without building. If the patch series no longer applies, it files
-  an issue and publishes nothing.
+  without building. If the patch series no longer applies, the run fails
+  and publishes nothing (log tail in the run summary, full `build.log`
+  as an artifact; no issue is opened).
 - Manual builds: Actions → **Build laravel-cli-termux** → Run workflow
   (artifact only). Commits never trigger builds.
 - Release tags `v<version>-termux.<n>` build + publish (indices

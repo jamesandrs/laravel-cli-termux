@@ -47,8 +47,9 @@ runtime to embed and no native addon to port, so the whole port is:
 - Daily schedule — `scripts/check-upstream.sh` compares the pin
   against the latest `laravel/cli` release; newer upstream bumps
   pins, builds, releases `v<version>-termux.1`, and commits the bump.
-  Unchanged upstream exits before building. Patch drift files an
-  issue with the log tail and publishes nothing.
+  Unchanged upstream exits before building. Patch drift fails the
+  run and publishes nothing (no issue opened; log in the run
+  summary/artifact).
 
 Commits never trigger builds (Actions budget). The cargo registry +
 `build/cli/target` are cached with a restore/save split (save always)

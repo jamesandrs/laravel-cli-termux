@@ -38,8 +38,8 @@ the build.
   payload at `data/data/com.termux/files/usr/bin/laravel`.
 - **Auto-release**: daily schedule checks `laravel/cli`
   (`scripts/check-upstream.sh`); newer upstream bumps pins, builds,
-  releases, updates both repos, commits the bump. Patch drift files
-  an issue and publishes nothing — never force a release past a
+  releases, updates both repos, commits the bump. Patch drift fails the
+  run and publishes nothing (no issue opened) — never force a release past a
   failed patch.
 
 ## Commands
