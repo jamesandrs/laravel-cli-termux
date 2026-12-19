@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -111,7 +111,7 @@ jobs:
       # restore keeps the newest cache; GitHub evicts old ones LRU.
       - name: Restore cargo registry + build cache
         if: steps.decide.outputs.build == 'true'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: |
             ~/.cargo/registry
@@ -131,7 +131,7 @@ jobs:
 
       - name: Save cargo registry + build cache (even on failure)
         if: always() && steps.decide.outputs.build == 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: |
             ~/.cargo/registry
@@ -152,7 +152,7 @@ jobs:
 
       - name: Upload artifacts
         if: steps.decide.outputs.build == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: laravel-cli-termux-${{ env.LARAVEL_VERSION }}-aarch64
           path: dist/
@@ -160,7 +160,7 @@ jobs:
 
       - name: Publish GitHub release (tag / scheduled auto-release)
         if: steps.decide.outputs.build == 'true' && steps.decide.outputs.release == 'true'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ env.LARAVEL_VERSION }}-termux.${{ env.PKGREL }}
           name: laravel-cli ${{ env.LARAVEL_VERSION }} for Termux (termux.${{ env.PKGREL }})
