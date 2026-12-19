@@ -8,12 +8,12 @@ index cae126c..def1c91 100644
      for (tool, install) in [
 -        ("php", "install PHP from https://php.new"),
 -        ("composer", "install Composer from https://getcomposer.org"),
-+        ("php", "run `pkg install php`"),
-+        ("composer", "run `pkg install composer`"),
++        ("php", "run `apt install php`"),
++        ("composer", "run `apt install composer`"),
      ]
      .into_iter()
 -    .chain((!options.no_node).then_some(("npm", "install Node.js from https://nodejs.org")))
-+    .chain((!options.no_node).then_some(("npm", "run `pkg install nodejs`")))
++    .chain((!options.no_node).then_some(("npm", "run `apt install nodejs`")))
      {
          anyhow::ensure!(
              Command::new(run::program(tool)).arg("--version").output().is_ok(),
@@ -26,7 +26,7 @@ index 39e7e55..d3f2472 100644
      ensure!(
          Command::new(run::program("npm")).arg("--version").output().is_ok(),
 -        "`npm` isn't installed; install Node.js from https://nodejs.org"
-+        "`npm` isn't installed; run `pkg install nodejs`"
++        "`npm` isn't installed; run `apt install nodejs`"
      );
      toolchain::ensure(stack, interactive)?;
  

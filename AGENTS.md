@@ -21,10 +21,13 @@ the build.
   packages are disposable; never commit them.
 - **Test locally before pushing**: GitHub Actions minutes are the
   maintainer's budget. Verify on the local cross toolchain
-  (`cargo check --target aarch64-linux-android` with NDK, patch series
-  applied) before committing/pushing; CI confirms, it does not debug.
-  Triggers are manual dispatch, release tags, and a daily upstream
-  check — commits never build.
+  before committing/pushing; CI confirms, it does not debug. Rust
+  gate runs inside the fetched tree (`cd build/cli && cargo check
+  --target aarch64-linux-android`, NDK env from `scripts/build.sh`;
+  no Cargo.toml at repo root). Triggers are manual dispatch, release
+  tags (`v*-termux.*`), and the daily 00:00 UTC upstream check —
+  commits never build. No `actions/cache`; CI failures never open
+  issues.
 - **Honest status**: `docs/porting-notes.md` distinguishes
   pipeline-ready from device-verified. Do not claim a subsystem works
   on Termux until it has been observed on a device.
@@ -46,8 +49,12 @@ the build.
 
 ## Commands
 
+Prereqs: rustup with `RUST_VERSION` pin + `aarch64-linux-android`
+target, NDK `NDK_VERSION` pin with `ANDROID_NDK_HOME` set,
+`dpkg-deb`/`xz`. No Bun/Node needed. Full guide: `CONTRIBUTING.md`.
+
 ```bash
+make test      # shell unit tests (no upstream tree, no network)
 make build     # fetch + patch + cross-compile + verify (needs NDK)
-make package   # .deb + pacman pkg + SHA256SUMS
-make test      # shell unit tests
+make package   # .deb + pacman pkg + SHA256SUMS under dist/
 ```

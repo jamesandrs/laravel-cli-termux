@@ -143,14 +143,16 @@ them.
 ## Build from source
 
 CI (`.github/workflows/build.yml`) is the reference builder. Locally
-(Linux x86_64 host with Rust — upstream's `rust-toolchain.toml` pins
-the channel — and an Android NDK):
+(Linux x86_64 host): Rust via rustup at the `RUST_VERSION` pin in
+`scripts/lib/pins.sh` with the `aarch64-linux-android` target,
+Android NDK at the `NDK_VERSION` pin (r30 LTS), plus `dpkg-deb`/`xz`
+for packaging. No Bun/Node needed. Full guide: `CONTRIBUTING.md`.
 
 ```bash
-export ANDROID_NDK_HOME=$HOME/Android/Sdk/ndk/<version>
+make test         # shell unit tests (no upstream tree needed)
+export ANDROID_NDK_HOME=/path/to/android-ndk-r30
 make build        # fetch + patch + cross-compile + verify
 make package      # .deb + pacman pkg + SHA256SUMS under dist/
-make test         # shell unit tests (no upstream tree needed)
 ```
 
 Pins live in `scripts/lib/pins.sh` (laravel/cli commit/version, Rust

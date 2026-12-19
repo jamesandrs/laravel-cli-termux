@@ -16,8 +16,8 @@ index a66acf1..aaa0465 100644
      match stack {
 -        Stack::Rust => ("Rust", "cargo", "https://rustup.rs"),
 -        Stack::Go => ("Go", "go", "https://go.dev/dl"),
-+        Stack::Rust => ("Rust", "cargo", "pkg install rust clang"),
-+        Stack::Go => ("Go", "go", "pkg install golang"),
++        Stack::Rust => ("Rust", "cargo", "apt install rust clang"),
++        Stack::Go => ("Go", "go", "apt install golang"),
      }
  }
  
@@ -58,7 +58,7 @@ index a66acf1..aaa0465 100644
 -        (!runs("cc", "--version")).then_some(
 -            "Rust needs a C compiler; install your distribution's `build-essential` or `gcc` package, then try again",
 -        )
-+        (!runs("cc", "--version")).then_some("Rust needs a C compiler; run `pkg install clang`, then try again")
++        (!runs("cc", "--version")).then_some("Rust needs a C compiler; run `apt install clang`, then try again")
      }
  }
  
