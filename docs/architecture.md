@@ -24,7 +24,7 @@ runtime to embed and no native addon to port, so the whole port is:
 3. **Verify** (`scripts/verify-artifact.sh`): aarch64 ELF, bionic
    interpreter `/system/bin/linker64`, zero glibc `DT_NEEDED`. A
    glibc-linked artifact can never reach packaging.
-4. **Package** (`scripts/package.sh`): `.deb` (apt/pkg) +
+4. **Package** (`scripts/package.sh`): `.deb` (apt) +
    `.pkg.tar.xz` (termux-pacman, official layout with
    `.BUILDINFO`/`.MTREE`, exact payload size in `.PKGINFO`), both
    validated before shipping, plus `SHA256SUMS`. Runtime deps:

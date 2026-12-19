@@ -15,8 +15,8 @@ release on the maintainer's phone.
 | `laravel new --php` | untested on device | Needs `php`, `composer`, `nodejs` Termux packages; upstream checks PHP extensions (ctype, filter, hash, mbstring, openssl, session, tokenizer). Whether Termux's php ships all of them, and whether `composer create-project` completes on-device, is unverified. |
 | `laravel new --rust` / `--go` | untested on device | Needs `rust`+`clang` / `golang` + `nodejs`. Starter download uses `curl` + `tar` (hard deps). Building a Rust/Go Laravel app on-device is unverified (linker, memory, time). |
 | App commands (`laravel route:list`, `laravel dev`) | untested on device | Proxies to `php artisan` / builds the app binary and execs it. Exec of a freshly built binary from `$HOME` should work in Termux; unverified. |
-| Self-update | patched out | Notice only; `pkg upgrade laravel-cli`. See patch 0001. |
-| Toolchain auto-install | patched out | `pkg install` hints instead of rustup/go.dev downloads. See patch 0002. |
+| Self-update | patched out | Notice only; `apt upgrade laravel-cli`. See patch 0001. |
+| Toolchain auto-install | patched out | `apt install` hints instead of rustup/go.dev downloads. See patch 0002. |
 | Update check | kept | Daily-cached `curl` to laravel/cli-releases; harmless offline (failures ignored). |
 | Star prompt (`gh`) | unchanged | Optional; silently skipped without `gh`. |
 | Agent mode log | unchanged | Writes under `TMPDIR` (`$PREFIX/tmp` in Termux). |
@@ -35,10 +35,10 @@ release on the maintainer's phone.
 ## Device validation checklist (first release)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jamesandrs/laravel-cli-termux/main/install.sh | sh
+curl -fsSL https://jamesandrs.github.io/laravel-cli-termux/install.sh | sh
 laravel --version            # expect: Laravel CLI 0.5.5
 laravel --help
-pkg install php composer nodejs git
+apt install php composer nodejs git
 laravel new example-app --php   # full scaffold on-device
 cd example-app && laravel route:list
 ```

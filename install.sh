@@ -1,15 +1,16 @@
 #!/data/data/com.termux/files/usr/bin/sh
 # install.sh — install laravel-cli-termux into Termux.
 #
-#   curl -fsSL https://raw.githubusercontent.com/jamesandrs/laravel-cli-termux/main/install.sh | sh
+#   curl -fsSL https://jamesandrs.github.io/laravel-cli-termux/install.sh | sh
 #
 # Auto-detects the package manager: termux-pacman if pacman is set up,
-# otherwise apt/pkg. Either way exactly one repository is registered:
+# otherwise apt. Either way exactly one repository is registered:
 # flat repos served as GitHub Release assets via releases/latest/download
-# (same layout as omp-termux), so upgrades are just
-# `pkg upgrade laravel-cli` or `pacman -Syu laravel-cli`.
+# (same layout as omp-termux; GitHub Pages hosts only this installer),
+# so upgrades are just
+# `apt upgrade laravel-cli` or `pacman -Syu laravel-cli`.
 #
-#   --apt      force apt/pkg mode
+#   --apt      force apt mode
 #   --pacman   force termux-pacman mode
 #   --direct   fallback: download the .deb / .pkg.tar.xz from the GitHub
 #              release, verify SHA-256, install the file directly
@@ -54,7 +55,7 @@ if [ "$MODE" = "auto" ]; then
 fi
 
 install_apt() {
-  command -v pkg >/dev/null 2>&1 || die "pkg not found — is this Termux?"
+  command -v apt >/dev/null 2>&1 || die "apt not found — is this Termux?"
   sources_dir="$PREFIX/etc/apt/sources.list.d"
   mkdir -p "$sources_dir"
   # trusted=yes: the repo is unsigned (no GPG key to manage on-device).
@@ -63,13 +64,13 @@ install_apt() {
   printf 'deb [trusted=yes arch=aarch64] %s/ ./\n' "$SITE" \
     > "$sources_dir/laravel-cli-termux.list"
   printf '==> apt source: %s\n' "$sources_dir/laravel-cli-termux.list"
-  pkg update
+  apt update
   if [ -n "${LARAVEL_CLI_TERMUX_VERSION:-}" ]; then
-    pkg install -y "laravel-cli=$LARAVEL_CLI_TERMUX_VERSION"
+    apt install -y "laravel-cli=$LARAVEL_CLI_TERMUX_VERSION"
   else
-    pkg install -y laravel-cli
+    apt install -y laravel-cli
   fi
-  printf 'Upgrade later with: pkg upgrade laravel-cli\n'
+  printf 'Upgrade later with: apt upgrade laravel-cli\n'
 }
 
 install_pacman() {
@@ -96,7 +97,7 @@ install_pacman() {
 }
 
 install_direct() {
-  command -v curl >/dev/null 2>&1 || die "curl is required: pkg install curl"
+  command -v curl >/dev/null 2>&1 || die "curl is required: apt install curl"
   version="${LARAVEL_CLI_TERMUX_VERSION:-}"
   if [ -z "$version" ]; then
     latest_url="$(curl -fsSLI -o /dev/null -w '%{url_effective}' \
@@ -127,7 +128,7 @@ install_direct() {
   if have_pacman; then
     pacman -U --noconfirm "$tmp/$asset"
   else
-    pkg install -y "$tmp/$asset"
+    apt install -y "$tmp/$asset"
   fi
   printf '==> installed from %s\n' "$asset"
 }
@@ -141,6 +142,6 @@ esac
 
 "$PREFIX/bin/laravel" --version \
   || die "installed laravel failed to run — please report with tools/probe-device.sh output"
-printf 'For PHP apps: pkg install php composer nodejs git\n'
-printf 'For Rust apps: pkg install rust clang nodejs\n'
-printf 'For Go apps: pkg install golang nodejs\n'
+printf 'For PHP apps: apt install php composer nodejs git\n'
+printf 'For Rust apps: apt install rust clang nodejs\n'
+printf 'For Go apps: apt install golang nodejs\n'

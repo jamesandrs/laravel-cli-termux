@@ -33,9 +33,9 @@ dependencies). Creating/running applications needs the stack's tools,
 all available as Termux packages:
 
 ```bash
-pkg install php composer nodejs git   # PHP applications
-pkg install rust clang nodejs         # Rust applications
-pkg install golang nodejs             # Go applications
+apt install php composer nodejs git   # PHP applications
+apt install rust clang nodejs         # Rust applications
+apt install golang nodejs             # Go applications
 ```
 
 Known limitations (see `docs/porting-notes.md`):
@@ -44,31 +44,33 @@ Known limitations (see `docs/porting-notes.md`):
   downloads a glibc binary that cannot run on Termux. Update via `pkg`
   (below). `laravel new` still shows an update *notice*.
 - The CLI never auto-installs Rust/Go toolchains (rustup and the
-  official Go tarball are glibc builds); it tells you the `pkg install`
+  official Go tarball are glibc builds); it tells you the `apt install`
   command instead.
 - If you previously used the Composer-installed Laravel installer,
   both provide a `laravel` command — check `which -a laravel`.
 
 ## Install
 
-One command — auto-detects apt/pkg vs termux-pacman, registers the
+One command — auto-detects apt vs termux-pacman, registers the
 laravel-cli-termux repository (flat repos served as GitHub Release
-assets via `releases/latest/download`, both formats) and installs
+assets via `releases/latest/download`, both formats; installer
+hosted on [GitHub Pages](https://jamesandrs.github.io/laravel-cli-termux))
+and installs
 `laravel-cli` (binary: `laravel`):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/jamesandrs/laravel-cli-termux/main/install.sh | sh
+curl -fsSL https://jamesandrs.github.io/laravel-cli-termux/install.sh | sh
 laravel --version
 ```
 
 Upgrade later with:
 
 ```bash
-pkg upgrade laravel-cli        # apt/pkg
+apt upgrade laravel-cli        # apt
 pacman -Syu laravel-cli        # termux-pacman
 ```
 
-The installer refuses to run outside Termux/aarch64. For apt/pkg it
+The installer refuses to run outside Termux/aarch64. For apt it
 writes exactly one source file,
 `$PREFIX/etc/apt/sources.list.d/laravel-cli-termux.list`:
 
@@ -94,14 +96,14 @@ package manager verifies. Force a mode with `--apt` / `--pacman`.)
 From the [latest release](https://github.com/jamesandrs/laravel-cli-termux/releases/latest):
 
 ```bash
-# apt/pkg
-pkg install ./laravel-cli_<version>_aarch64.deb
+# apt
+apt install ./laravel-cli_<version>_aarch64.deb
 
 # termux-pacman
 pacman -U ./laravel-cli-<version>-1-aarch64.pkg.tar.xz
 
 # or direct-download fallback (no repo registered, SHA-256 verified)
-curl -fsSL https://raw.githubusercontent.com/jamesandrs/laravel-cli-termux/main/install.sh | sh -s -- --direct
+curl -fsSL https://jamesandrs.github.io/laravel-cli-termux/install.sh | sh -s -- --direct
 ```
 
 Verify downloads against the release `SHA256SUMS`.
@@ -111,9 +113,9 @@ Verify downloads against the release `SHA256SUMS`.
 | Piece | Upstream | laravel-cli-termux |
 |---|---|---|
 | Binary | glibc `linux-arm64` (cargo-dist) | `aarch64-linux-android` bionic PIE, NDK clang linker, API 28+ |
-| Self-update | downloads glibc binary to `~/.laravel/bin` | notice only; update via `pkg upgrade laravel-cli` |
-| Rust/Go toolchain install | rustup / go.dev tarball (glibc) | never auto-installs; hints `pkg install rust clang` / `pkg install golang` |
-| Missing php/composer/npm hints | php.new / getcomposer.org / nodejs.org | `pkg install php` / `composer` / `nodejs` |
+| Self-update | downloads glibc binary to `~/.laravel/bin` | notice only; update via `apt upgrade laravel-cli` |
+| Rust/Go toolchain install | rustup / go.dev tarball (glibc) | never auto-installs; hints `apt install rust clang` / `apt install golang` |
+| Missing php/composer/npm hints | php.new / getcomposer.org / nodejs.org | `apt install php` / `composer` / `nodejs` |
 | Tool lookup | `PATH` (+ `~/.cargo/bin`, `~/.laravel/go/bin`) | unchanged — Termux `PATH` finds `$PREFIX/bin` tools |
 
 Build focus is Termux only: one target (`android-arm64`), one package

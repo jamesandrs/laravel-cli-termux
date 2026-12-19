@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# make-pages-index.sh <site-dir> <version> <pkgrel>
+#
+# Write the GitHub Pages landing page. Pages hosts only the installer
+# (index.html + install.sh, a few KB); the package repository itself
+# (indices + .deb/.pkg.tar.xz) stays on GitHub Releases, served via
+# releases/latest/download — unlimited download bandwidth, and the
+# indices and packages always come from the same release.
+site_dir="${1:?usage: make-pages-index.sh <site-dir> <version> <pkgrel>}"
+version="${2:?usage: make-pages-index.sh <site-dir> <version> <pkgrel>}"
+pkgrel="${3:?usage: make-pages-index.sh <site-dir> <version> <pkgrel>}"
+mkdir -p "$site_dir"
+
+cat > "$site_dir/index.html" <<EOF
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>laravel-cli-termux — Laravel CLI for Termux</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 44rem; padding: 0 1rem; line-height: 1.5; }
+  code, pre { background: #f0f0f0; border-radius: 4px; }
+  code { padding: 0.1em 0.3em; }
+  pre { padding: 0.8rem; overflow-x: auto; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #111; color: #eee; }
+    code, pre { background: #222; }
+    a { color: #7ab8ff; }
+  }
+</style>
+</head>
+<body>
+<h1>laravel-cli-termux</h1>
+<p>Laravel CLI (<code>laravel</code>) for Termux on Android arm64 —
+native bionic build, apt and termux-pacman packages, auto-updates
+with upstream. Current release:
+<strong>${version}-termux.${pkgrel}</strong>.</p>
+<h2>Install</h2>
+<pre>curl -fsSL https://jamesandrs.github.io/laravel-cli-termux/install.sh | sh</pre>
+<p>Auto-detects apt vs termux-pacman and registers the
+laravel-cli-termux repository (flat repo served from GitHub
+Releases). Or register it manually:</p>
+<pre># apt — \$PREFIX/etc/apt/sources.list.d/laravel-cli-termux.list
+deb [trusted=yes arch=aarch64] https://github.com/jamesandrs/laravel-cli-termux/releases/latest/download/ ./
+
+# termux-pacman — \$PREFIX/etc/pacman.conf
+[laravel-cli-termux]
+SigLevel = Optional TrustAll
+Server = https://github.com/jamesandrs/laravel-cli-termux/releases/latest/download</pre>
+<p>Upgrade later with <code>apt upgrade laravel-cli</code> or
+<code>pacman -Syu laravel-cli</code>. Source and releases:
+<a href="https://github.com/jamesandrs/laravel-cli-termux">github.com/jamesandrs/laravel-cli-termux</a>.</p>
+</body>
+</html>
+EOF
+echo "make-pages-index: wrote $site_dir/index.html (${version}-termux.${pkgrel})"

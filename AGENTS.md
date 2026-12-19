@@ -28,15 +28,17 @@ the build.
 - **Honest status**: `docs/porting-notes.md` distinguishes
   pipeline-ready from device-verified. Do not claim a subsystem works
   on Termux until it has been observed on a device.
-- **Package-manager formats only**: `.deb` (apt/pkg) + `.pkg.tar.xz`
+- **Package-manager formats only**: `.deb` (apt) + `.pkg.tar.xz`
   (termux-pacman), flat repos served as GitHub Release assets via
-  `releases/latest/download` (`scripts/make-repos.sh` generates index
+  `releases/latest/download` (GitHub Pages hosts only the installer
+  landing page + install.sh, deployed by pages.yml;
+  `scripts/make-repos.sh` generates index
   files only into dist/; unsigned: `trusted=yes` /
   `SigLevel = Optional TrustAll`). No plain archive duplicating the
   packages. `.deb` must pass `dpkg-deb --info`/`--contents`; pacman
   pkg must pass `xz -t` with `.PKGINFO` size = exact payload bytes,
   payload at `data/data/com.termux/files/usr/bin/laravel`.
-- **Auto-release**: daily schedule checks `laravel/cli`
+- **Auto-release**: daily schedule (00:00 UTC) checks `laravel/cli`
   (`scripts/check-upstream.sh`); newer upstream bumps pins, builds,
   releases, updates both repos, commits the bump. Patch drift fails the
   run and publishes nothing (no issue opened) — never force a release past a

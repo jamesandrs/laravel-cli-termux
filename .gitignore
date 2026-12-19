@@ -6,3 +6,5 @@ artifacts/
 *.pkg.tar.xz
 build.log
 issue-body.md
+bundle/
+site/

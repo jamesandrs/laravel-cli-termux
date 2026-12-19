@@ -13,6 +13,13 @@ laravel/cli; `-termux.<n>` is the packaging revision.
   tag↔pins consistency check, and idempotent release publishing.
   A failed build no longer opens an issue — the log tail lands in the
   run summary and `build.log` is uploaded as an artifact.
+- Installer hosted on GitHub Pages
+  (https://jamesandrs.github.io/laravel-cli-termux/install.sh,
+  landing page + install.sh only, deployed by pages.yml). The
+  package repository stays on GitHub Releases
+  (`releases/latest/download`). Installer uses `apt`, not `pkg`.
+  NDK r27c → r30 (current LTS), Node pinned to the LTS line (`lts/*`)
+  in CI, daily upstream check at 00:00 UTC.
 
 ## 0.5.5-termux.1 — unreleased
 

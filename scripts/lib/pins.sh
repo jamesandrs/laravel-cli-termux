@@ -18,7 +18,8 @@ RUST_VERSION="${RUST_VERSION:-1.100.0}"
 ANDROID_API="${ANDROID_API:-28}"
 RUST_TARGET="aarch64-linux-android"
 # NDK release used by CI (nttld/setup-ndk). Local builds use $ANDROID_NDK_HOME.
-NDK_VERSION="${NDK_VERSION:-r27c}"
+# r30 is the current NDK LTS (30.0.16248370); r31 is still beta.
+NDK_VERSION="${NDK_VERSION:-r30}"
 
 # Release/package identity. Package is laravel-cli, binary is laravel.
 PKG_NAME="laravel-cli"
