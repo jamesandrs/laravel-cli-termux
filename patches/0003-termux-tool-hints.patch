@@ -1,0 +1,32 @@
+diff --git a/src/new/php.rs b/src/new/php.rs
+index cae126c..def1c91 100644
+--- a/src/new/php.rs
++++ b/src/new/php.rs
+@@ -167,11 +167,11 @@ pub fn invalid_name(name: &str, options: &PhpOptions) -> Option<String> {
+ /// answer as the option it stands for.
+ pub fn ask(options: &mut PhpOptions, interactive: bool) -> Result<()> {
+     for (tool, install) in [
+-        ("php", "install PHP from https://php.new"),
+-        ("composer", "install Composer from https://getcomposer.org"),
++        ("php", "run `pkg install php`"),
++        ("composer", "run `pkg install composer`"),
+     ]
+     .into_iter()
+-    .chain((!options.no_node).then_some(("npm", "install Node.js from https://nodejs.org")))
++    .chain((!options.no_node).then_some(("npm", "run `pkg install nodejs`")))
+     {
+         anyhow::ensure!(
+             Command::new(run::program(tool)).arg("--version").output().is_ok(),
+diff --git a/src/new/starter.rs b/src/new/starter.rs
+index 39e7e55..d3f2472 100644
+--- a/src/new/starter.rs
++++ b/src/new/starter.rs
+@@ -59,7 +59,7 @@ pub fn create(name: &str, stack: Stack, interactive: bool) -> Result<PathBuf> {
+     // Check for npm first, so a missing npm doesn't fail the command after installing Rust or Go...
+     ensure!(
+         Command::new(run::program("npm")).arg("--version").output().is_ok(),
+-        "`npm` isn't installed; install Node.js from https://nodejs.org"
++        "`npm` isn't installed; run `pkg install nodejs`"
+     );
+     toolchain::ensure(stack, interactive)?;
+ 

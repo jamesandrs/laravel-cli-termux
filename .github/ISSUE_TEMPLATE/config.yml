@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: laravel/cli upstream
+    url: https://github.com/laravel/cli/issues
+    about: Bugs in the Laravel CLI itself (not Termux-specific) belong upstream.

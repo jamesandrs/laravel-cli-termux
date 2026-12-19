@@ -1,0 +1,41 @@
+"""Validate generated flat apt+pacman repo indices (dummy 1.2.3 packages).
+
+Indices live in the dist dir next to the packages and ship as GitHub
+Release assets; Filename/%FILENAME% are bare basenames.
+"""
+import gzip
+import hashlib
+import pathlib
+import sys
+import tarfile
+
+dist = pathlib.Path(sys.argv[1])
+deb = dist / "laravel-cli_1.2.3_aarch64.deb"
+pkg = dist / "laravel-cli-1.2.3-1-aarch64.pkg.tar.xz"
+assert deb.exists() and pkg.exists()
+
+packages = (dist / "Packages").read_text()
+assert "Package: laravel-cli" in packages, packages
+assert "Filename: laravel-cli_1.2.3_aarch64.deb" in packages, packages
+assert f"Size: {deb.stat().st_size}" in packages, packages
+assert f"SHA256: {hashlib.sha256(deb.read_bytes()).hexdigest()}" in packages
+assert gzip.decompress((dist / "Packages.gz").read_bytes()).decode() == packages
+
+release = (dist / "Release").read_text()
+assert "Origin: laravel-cli-termux" in release and "Architectures: aarch64" in release
+for name in ("Packages", "Packages.gz"):
+    data = (dist / name).read_bytes()
+    assert f"{hashlib.sha256(data).hexdigest()} {len(data)} {name}" in release, release
+
+for dbname in ("laravel-cli-termux.db.tar.gz", "laravel-cli-termux.db"):
+    with tarfile.open(dist / dbname) as db:
+        desc = db.extractfile("laravel-cli-1.2.3-1/desc").read().decode()
+    assert "%FILENAME%\nlaravel-cli-1.2.3-1-aarch64.pkg.tar.xz" in desc, desc
+    assert "%ISIZE%\n32" in desc and "%ARCH%\naarch64" in desc, desc
+    sha = hashlib.sha256(pkg.read_bytes()).hexdigest()
+    assert f"%SHA256SUM%\n{sha}" in desc, desc
+    assert f"%CSIZE%\n{pkg.stat().st_size}" in desc, desc
+with tarfile.open(dist / "laravel-cli-termux.files.tar.gz") as db:
+    files = db.extractfile("laravel-cli-1.2.3-1/files").read().decode()
+assert "data/data/com.termux/files/usr/bin/laravel" in files, files
+print("repos validated")

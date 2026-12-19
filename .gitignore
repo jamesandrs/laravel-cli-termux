@@ -1,0 +1,8 @@
+# Generated build/package output — never commit.
+build/
+dist/
+artifacts/
+*.deb
+*.pkg.tar.xz
+build.log
+issue-body.md

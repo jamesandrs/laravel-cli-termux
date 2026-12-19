@@ -1,0 +1,97 @@
+diff --git a/src/update.rs b/src/update.rs
+index 35bf6f7..6d5c87a 100644
+--- a/src/update.rs
++++ b/src/update.rs
+@@ -6,15 +6,12 @@ use std::time::{Duration, SystemTime};
+ 
+ use anyhow::{Context, Result};
+ 
+-use crate::{prompt, run, style};
++use crate::style;
+ 
+ /// The public repository the CLI's releases are published to.
+ const REPOSITORY: &str = "https://github.com/laravel/cli-releases";
+ 
+-/// Set while `laravel new` reruns itself after updating, so a failed update doesn't loop.
+-const ATTEMPTED: &str = "LARAVEL_CLI_UPDATE_ATTEMPTED";
+-
+-/// Warn when a newer CLI is available and, in a terminal, offer to update and rerun the command.
++/// Warn when a newer CLI is available. Termux build: notice only, no self-update (see below).
+ pub fn check(interactive: bool) -> Result<()> {
+     let current = env!("CARGO_PKG_VERSION");
+     let Some(latest) = latest_version() else {
+@@ -24,67 +21,16 @@ pub fn check(interactive: bool) -> Result<()> {
+         return Ok(());
+     }
+ 
+-    if std::env::var_os(ATTEMPTED).is_some() {
+-        style::warn(format!(
+-            "The Laravel CLI couldn't be updated to version {latest}. You may need to update manually. \
+-             Continuing with the current version..."
+-        ));
+-        return Ok(());
+-    }
++    let _ = interactive;
++    // Termux build (laravel-cli-termux): never self-update. The upstream
++    // installer downloads a glibc linux-arm64 binary into ~/.laravel/bin,
++    // which cannot start under Android's bionic libc. Updates ship as
++    // Termux packages instead.
+     style::warn(format!(
+         "A new version of the Laravel CLI is available. You have version {current} installed, the latest version \
+-         is {latest}."
++         is {latest}. Update with `pkg upgrade laravel-cli` (or `pacman -Syu laravel-cli`) once \
++         laravel-cli-termux publishes it."
+     ));
+-    if !interactive || !prompt::confirm("Would you like to update now?", true)? {
+-        return Ok(());
+-    }
+-
+-    style::task("Updating the Laravel CLI...", "CLI updated", install)?;
+-    // The installer puts the new CLI in `~/.laravel/bin`, which may not be first on `PATH`...
+-    let installed = std::env::home_dir()
+-        .context("couldn't find your home directory")?
+-        .join(".laravel/bin")
+-        .join(if cfg!(windows) { "laravel.exe" } else { "laravel" });
+-    let mut command = Command::new(installed);
+-    command.args(std::env::args_os().skip(1)).env(ATTEMPTED, "1");
+-    style::hand_over(&mut command);
+-    run::replace(command).map(drop)
+-}
+-
+-/// Run the one-line installer, which replaces this binary.
+-fn install() -> Result<()> {
+-    #[cfg(windows)]
+-    let (mut command, moved) = {
+-        // Windows can't overwrite a running program, but it can rename one...
+-        let current = std::env::current_exe()?;
+-        let moved = current.with_extension("old.exe");
+-        let _ = std::fs::remove_file(&moved);
+-        std::fs::rename(&current, &moved).context("couldn't move the current CLI aside")?;
+-        let mut command = Command::new("powershell");
+-        command.args([
+-            "-ExecutionPolicy",
+-            "Bypass",
+-            "-c",
+-            "irm https://laravel.com/install.ps1 | iex",
+-        ]);
+-        (command, (moved, current))
+-    };
+-    #[cfg(not(windows))]
+-    let mut command = {
+-        let mut command = Command::new("sh");
+-        command.args(["-c", "curl -fsSL https://laravel.com/install.sh | sh"]);
+-        command
+-    };
+-
+-    let output = command.output().context("couldn't run the installer")?;
+-    if !output.status.success() {
+-        #[cfg(windows)]
+-        let _ = std::fs::rename(&moved.0, &moved.1);
+-        anyhow::bail!(
+-            "couldn't update the Laravel CLI\n{}",
+-            String::from_utf8_lossy(&output.stderr).trim()
+-        );
+-    }
+     Ok(())
+ }
+ 
