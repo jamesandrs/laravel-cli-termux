@@ -1,5 +1,7 @@
 # Porting notes
 
+Subsystem status for the [Laravel CLI](https://github.com/laravel/cli) (`laravel/cli`) on Termux.
+
 Honest status per subsystem. "Pipeline-ready" means built and
 verified locally (cross-compile + ELF gates + packaging tests);
 "device-verified" means observed running on a real Termux install.

@@ -1,6 +1,6 @@
 # Patch series
 
-Applied in filename order to the pinned laravel/cli tree
+Applied in filename order to the pinned [laravel/cli](https://github.com/laravel/cli) tree
 (`scripts/lib/pins.sh`) by `scripts/apply-patches.sh`, which fails loud
 on anchor drift. Upstream compiles for `aarch64-linux-android`
 unpatched — every patch here removes a path that would download a

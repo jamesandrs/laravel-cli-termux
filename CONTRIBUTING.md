@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping the Laravel CLI run on Termux. A few house rules
+Thanks for helping the [Laravel CLI](https://github.com/laravel/cli) run on Termux. A few house rules
 keep this repo sane and the maintainer's GitHub Actions budget intact:
 
 ## Ground rules

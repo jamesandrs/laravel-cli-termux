@@ -33,7 +33,7 @@ cat > "$site_dir/index.html" <<EOF
 </head>
 <body>
 <h1>laravel-cli-termux</h1>
-<p>Laravel CLI (<code>laravel</code>) for Termux on Android arm64 —
+<p><a href="https://github.com/laravel/cli">Laravel CLI</a> (<code>laravel</code>) for Termux on Android arm64 —
 native bionic build, apt and termux-pacman packages, auto-updates
 with upstream. Current release:
 <strong>${version}-termux.${pkgrel}</strong>.</p>

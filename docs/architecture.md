@@ -1,13 +1,13 @@
 # Architecture
 
-laravel-cli-termux is a patch + build overlay, not a fork: no upstream
-source is vendored. The build fetches the pinned `laravel/cli` commit
+laravel-cli-termux is a patch + build overlay on [laravel/cli](https://github.com/laravel/cli), not a fork: no upstream
+source is vendored. The build fetches the pinned [`laravel/cli`](https://github.com/laravel/cli) commit
 (`scripts/lib/pins.sh`), applies `patches/*.patch`, cross-compiles,
 verifies, and packages.
 
-## Why this is simpler than omp-termux
+## Why this is simpler than [omp-termux](https://github.com/jamesandrs/omp-termux)
 
-The Laravel CLI is a single Rust binary with pure-Rust dependencies
+The [Laravel CLI](https://github.com/laravel/cli) is a single Rust binary with pure-Rust dependencies
 (clap, cliclack, serde, …) plus the `libc` crate. There is no JS
 runtime to embed and no native addon to port, so the whole port is:
 
@@ -31,7 +31,7 @@ runtime to embed and no native addon to port, so the whole port is:
    `curl`, `tar` (the CLI shells out to both). Stack tools are
    recommends/optdepends, not hard deps — `laravel --version` and
    PHP-only users should not pull Rust/Go.
-5. **Distribute** like omp-termux: flat apt + pacman repo indices
+5. **Distribute** like [omp-termux](https://github.com/jamesandrs/omp-termux): flat apt + pacman repo indices
    (`scripts/make-repos.sh`) ship as GitHub Release assets next to the
    packages; clients point at `releases/latest/download`, so the
    newest release's indices and packages are always served together.
@@ -45,7 +45,7 @@ runtime to embed and no native addon to port, so the whole port is:
 - `workflow_dispatch` — manual build, artifact only.
 - Tag `v<version>-termux.<n>` — build + publish release.
 - Daily schedule — `scripts/check-upstream.sh` compares the pin
-  against the latest `laravel/cli` release; newer upstream bumps
+  against the latest [`laravel/cli`](https://github.com/laravel/cli) release; newer upstream bumps
   pins, builds, releases `v<version>-termux.1`, and commits the bump.
   Unchanged upstream exits before building. Patch drift fails the
   run and publishes nothing (no issue opened; log in the run

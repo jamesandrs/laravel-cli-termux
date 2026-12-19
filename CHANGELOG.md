@@ -1,7 +1,7 @@
 # Changelog
 
 All notable laravel-cli-termux releases. Versions track upstream
-laravel/cli; `-termux.<n>` is the packaging revision.
+[laravel/cli](https://github.com/laravel/cli); `-termux.<n>` is the packaging revision.
 
 ## Unreleased
 

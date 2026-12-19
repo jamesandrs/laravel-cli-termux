@@ -12,7 +12,7 @@ dependencies, modeled on
 Upstream ships `linux-arm64` binaries linked against glibc. Termux runs
 on Android's bionic libc, has no `/bin`, `/usr`, or glibc loader, so the
 official binary cannot start there. This repo is a patch + build
-overlay: it fetches a pinned laravel/cli tree from upstream, applies a
+overlay: it fetches a pinned [laravel/cli](https://github.com/laravel/cli) tree from upstream, applies a
 small Termux patch series, and cross-compiles the Rust binary for
 `aarch64-linux-android` with the Android NDK.
 
@@ -125,7 +125,7 @@ them.
 
 ## Releases & updates
 
-- A **daily scheduled workflow** checks `laravel/cli` for a newer
+- A **daily scheduled workflow** checks [`laravel/cli`](https://github.com/laravel/cli) for a newer
   release. If one exists, it bumps the pins, builds, publishes a
   GitHub release (`v<version>-termux.1`, with `.deb`, `.pkg.tar.xz`,
   `SHA256SUMS`, plus the apt/pacman repo indices as release assets),
@@ -174,6 +174,6 @@ install.sh   one-command installer (auto-detects apt/pacman, direct fallback)
 
 ## Credits / license
 
-The Laravel CLI is MIT-licensed by Laravel Holdings Inc.; this overlay
-is MIT too (see `LICENSE`). Packaging approach follows omp-termux.
+The [Laravel CLI](https://github.com/laravel/cli) is MIT-licensed by Laravel Holdings Inc.; this overlay
+is MIT too (see `LICENSE`). Packaging approach follows [omp-termux](https://github.com/jamesandrs/omp-termux).
 Not affiliated with the Laravel or Termux projects.

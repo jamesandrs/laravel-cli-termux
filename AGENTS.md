@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Termux-only overlay for laravel/cli, modeled on omp-termux. Read
+Termux-only overlay for [laravel/cli](https://github.com/laravel/cli), modeled on [omp-termux](https://github.com/jamesandrs/omp-termux). Read
 `docs/architecture.md` and `docs/porting-notes.md` before changing
 the build.
 
@@ -38,7 +38,7 @@ the build.
   packages. `.deb` must pass `dpkg-deb --info`/`--contents`; pacman
   pkg must pass `xz -t` with `.PKGINFO` size = exact payload bytes,
   payload at `data/data/com.termux/files/usr/bin/laravel`.
-- **Auto-release**: daily schedule (00:00 UTC) checks `laravel/cli`
+- **Auto-release**: daily schedule (00:00 UTC) checks [`laravel/cli`](https://github.com/laravel/cli)
   (`scripts/check-upstream.sh`); newer upstream bumps pins, builds,
   releases, updates both repos, commits the bump. Patch drift fails the
   run and publishes nothing (no issue opened) — never force a release past a
