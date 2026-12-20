@@ -30,19 +30,31 @@ Requirements:
 
 The CLI itself needs only `curl` and `tar` at runtime (package
 dependencies). Creating/running applications needs the stack's tools,
-all available as Termux packages:
+all available as Termux packages — install the stack you use:
+
+PHP applications:
 
 ```bash
-apt install php composer nodejs git   # PHP applications
-apt install rust clang nodejs         # Rust applications
-apt install golang nodejs             # Go applications
+apt install php composer nodejs git
+```
+
+Rust applications:
+
+```bash
+apt install rust clang nodejs
+```
+
+Go applications:
+
+```bash
+apt install golang nodejs
 ```
 
 Known limitations (see `docs/porting-notes.md`):
 
 - Self-update is intentionally unsupported — the upstream installer
-  downloads a glibc binary that cannot run on Termux. Update via `pkg`
-  (below). `laravel new` still shows an update *notice*.
+  downloads a glibc binary that cannot run on Termux. Update via
+  apt/pacman (below). `laravel new` still shows an update *notice*.
 - The CLI never auto-installs Rust/Go toolchains (rustup and the
   official Go tarball are glibc builds); it tells you the `apt install`
   command instead.
@@ -51,24 +63,64 @@ Known limitations (see `docs/porting-notes.md`):
 
 ## Install
 
+### Installation script (recommended)
+
 One command — auto-detects apt vs termux-pacman, registers the
 laravel-cli-termux repository (flat repos served as GitHub Release
 assets via `releases/latest/download`, both formats; installer
 hosted on [GitHub Pages](https://jamesandrs.github.io/laravel-cli-termux))
-and installs
-`laravel-cli` (binary: `laravel`):
+and installs `laravel-cli` (binary: `laravel`):
 
 ```bash
 curl -fsSL https://jamesandrs.github.io/laravel-cli-termux/install.sh | sh
 laravel --version
 ```
 
-Upgrade later with:
+### Manual install — apt (.deb)
+
+Download `laravel-cli_<version>_aarch64.deb` from the
+[latest release](https://github.com/jamesandrs/laravel-cli-termux/releases/latest),
+then:
 
 ```bash
-apt upgrade laravel-cli        # apt
-pacman -Syu laravel-cli        # termux-pacman
+apt install ./laravel-cli_<version>_aarch64.deb
 ```
+
+### Manual install — termux-pacman
+
+Download `laravel-cli-<version>-1-aarch64.pkg.tar.xz` from the
+[latest release](https://github.com/jamesandrs/laravel-cli-termux/releases/latest),
+then:
+
+```bash
+pacman -U ./laravel-cli-<version>-1-aarch64.pkg.tar.xz
+```
+
+Verify manual downloads against the release `SHA256SUMS`.
+
+### Direct download (no repository registered)
+
+The installer downloads the package file from the release, verifies
+its SHA-256, and installs it directly — no apt/pacman repository is
+registered, so upgrades are manual:
+
+```bash
+curl -fsSL https://jamesandrs.github.io/laravel-cli-termux/install.sh | sh -s -- --direct
+```
+
+### Upgrade — apt
+
+```bash
+apt upgrade laravel-cli
+```
+
+### Upgrade — termux-pacman
+
+```bash
+pacman -Syu laravel-cli
+```
+
+### What the installer registers
 
 The installer refuses to run outside Termux/aarch64. For apt it
 writes exactly one source file,
@@ -90,23 +142,6 @@ Server = https://github.com/jamesandrs/laravel-cli-termux/releases/latest/downlo
 (Both repos are unsigned — `trusted=yes` / `TrustAll`; integrity comes
 from HTTPS plus the per-package hashes in the repo indices, which the
 package manager verifies. Force a mode with `--apt` / `--pacman`.)
-
-### Manual install
-
-From the [latest release](https://github.com/jamesandrs/laravel-cli-termux/releases/latest):
-
-```bash
-# apt
-apt install ./laravel-cli_<version>_aarch64.deb
-
-# termux-pacman
-pacman -U ./laravel-cli-<version>-1-aarch64.pkg.tar.xz
-
-# or direct-download fallback (no repo registered, SHA-256 verified)
-curl -fsSL https://jamesandrs.github.io/laravel-cli-termux/install.sh | sh -s -- --direct
-```
-
-Verify downloads against the release `SHA256SUMS`.
 
 ## How it works
 

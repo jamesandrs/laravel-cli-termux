@@ -38,19 +38,24 @@ native bionic build, apt and termux-pacman packages, auto-updates
 with upstream. Current release:
 <strong>${version}-termux.${pkgrel}</strong>.</p>
 <h2>Install</h2>
+<h3>Installation script (recommended)</h3>
 <pre>curl -fsSL https://jamesandrs.github.io/laravel-cli-termux/install.sh | sh</pre>
 <p>Auto-detects apt vs termux-pacman and registers the
 laravel-cli-termux repository (flat repo served from GitHub
-Releases). Or register it manually:</p>
-<pre># apt — \$PREFIX/etc/apt/sources.list.d/laravel-cli-termux.list
-deb [trusted=yes arch=aarch64] https://github.com/jamesandrs/laravel-cli-termux/releases/latest/download/ ./
-
-# termux-pacman — \$PREFIX/etc/pacman.conf
-[laravel-cli-termux]
+Releases).</p>
+<h3>Manual repository registration — apt</h3>
+<p><code>\$PREFIX/etc/apt/sources.list.d/laravel-cli-termux.list</code>:</p>
+<pre>deb [trusted=yes arch=aarch64] https://github.com/jamesandrs/laravel-cli-termux/releases/latest/download/ ./</pre>
+<h3>Manual repository registration — termux-pacman</h3>
+<p>Append to <code>\$PREFIX/etc/pacman.conf</code>:</p>
+<pre>[laravel-cli-termux]
 SigLevel = Optional TrustAll
 Server = https://github.com/jamesandrs/laravel-cli-termux/releases/latest/download</pre>
-<p>Upgrade later with <code>apt upgrade laravel-cli</code> or
-<code>pacman -Syu laravel-cli</code>. Source and releases:
+<h3>Upgrade — apt</h3>
+<pre>apt upgrade laravel-cli</pre>
+<h3>Upgrade — termux-pacman</h3>
+<pre>pacman -Syu laravel-cli</pre>
+<p>Source and releases:
 <a href="https://github.com/jamesandrs/laravel-cli-termux">github.com/jamesandrs/laravel-cli-termux</a>.</p>
 </body>
 </html>
