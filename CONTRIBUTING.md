@@ -76,15 +76,18 @@ linking errors appear, `make build` is the authoritative gate.
   issues (log tail in the run summary + `build.log` artifact).
 - **Honest status**: do not claim a subsystem works on Termux until it
   has been observed on a device. Update `docs/porting-notes.md`.
-- **Pins are deliberate**: `scripts/lib/pins.sh` is the single source
-  of truth (laravel/cli version/commit, Rust version, NDK, API level).
-  Bumping laravel/cli means rebasing `patches/` and re-running device
-  gates; the daily workflow does this automatically for new upstream
-  releases and publishes nothing if the patch series drifts.
+- **Purely latest upstream, no manual pins**: builds and the daily
+  check resolve the latest upstream release at run time
+  (`scripts/resolve-upstream.sh`: max of releases/latest and the
+  highest semver tag). `scripts/lib/pins.sh` (laravel/cli version/commit, Rust version, NDK, API level) is only the
+  generated record / offline fallback the workflow commits back —
+  never hand-bump it. A new upstream version still means rebasing
+  `patches/` if anchors drift (build fails loud, publishes nothing)
+  and re-running device gates.
 
 ## Patches
 
-- Patches are minimal and anchored to the pinned upstream tree.
+- Patches are minimal and anchored to the resolved upstream tree.
   Prefer removing a glibc-download path (self-update, rustup/Go
   auto-install) over adding Termux-specific features.
 - Number new patches sequentially (`patches/NNNN-*.patch`) and

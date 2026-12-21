@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# build.sh — fetch pinned laravel/cli, apply the Termux patch series,
+# build.sh — fetch latest laravel/cli (auto-resolved), apply the Termux patch series,
 # cross-compile for aarch64-linux-android (bionic) with the NDK clang as
 # linker, and stage the binary at $ARTIFACT_DIR/laravel.
 #
@@ -8,7 +8,17 @@ set -euo pipefail
 # so unlike omp-termux there is no JS runtime or native addon to port:
 # the patches only remove glibc-binary download paths (self-update,
 # rustup/Go auto-install) and point tool hints at Termux packages.
+# Auto-detect latest upstream release unless explicitly pinned:
+# LARAVEL_PINNED=1 or LARAVEL_VERSION in env keeps pins.sh fallback.
+_explicit_version="${LARAVEL_VERSION:-}"
+_explicit_artifact_dir="${ARTIFACT_DIR:-}"
 source "$(dirname "$0")/lib/common.sh"
+if [[ "${LARAVEL_PINNED:-0}" != "1" && -z "$_explicit_version" ]]; then
+  eval "$("$ROOT_DIR/scripts/resolve-upstream.sh")"
+  export LARAVEL_VERSION LARAVEL_COMMIT RUST_VERSION
+  ARTIFACT_DIR="${_explicit_artifact_dir:-$BUILD_DIR/artifacts/$LARAVEL_VERSION}"
+  log "auto-detected latest upstream: laravel/cli $LARAVEL_VERSION ($LARAVEL_COMMIT)"
+fi
 
 "$ROOT_DIR/scripts/fetch-upstream.sh"
 "$ROOT_DIR/scripts/apply-patches.sh"
@@ -24,11 +34,11 @@ export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$CLANG"
 export CC_aarch64_linux_android="$CLANG"
 export AR_aarch64_linux_android="$TOOLCHAIN/bin/llvm-ar"
 
-# Sanity: the pinned tree must declare the pinned version, otherwise the
+# Sanity: the fetched tree must declare the resolved version, otherwise the
 # package version would lie about the binary inside.
 declared="$(sed -n 's/^version = "\([^"]*\)"/\1/p' "$SRC_DIR/Cargo.toml" | head -1)"
 [[ "$declared" == "$LARAVEL_VERSION" ]] \
-  || die "Cargo.toml version $declared != pinned $LARAVEL_VERSION"
+  || die "Cargo.toml version $declared != resolved $LARAVEL_VERSION"
 
 log "cargo build --release --target $RUST_TARGET (laravel/cli $LARAVEL_VERSION)"
 (cd "$SRC_DIR" && cargo build --release --locked --target "$RUST_TARGET")

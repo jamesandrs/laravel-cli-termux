@@ -1,5 +1,8 @@
-# pins.sh — single source of truth for laravel-cli-termux build inputs.
-# Bump deliberately: patches/ are anchored to LARAVEL_COMMIT and
+# pins.sh — GENERATED RECORD / offline fallback for laravel-cli-termux build inputs.
+# Do NOT hand-bump the upstream version/commit: builds and the daily
+# check resolve the latest upstream release purely at run time
+# (scripts/resolve-upstream.sh); the workflow commits the resolved
+# values back here as a record. patches/ are anchored to LARAVEL_COMMIT and
 # scripts/apply-patches.sh hard-fails when an anchor drifts.
 
 # laravel/cli upstream. The daily scheduled workflow bumps

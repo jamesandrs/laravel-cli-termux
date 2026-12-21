@@ -1,43 +1,33 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# check-upstream.sh — compare the pinned laravel/cli version against the
-# latest laravel/cli GitHub release. Used by the daily scheduled
-# workflow; locally testable via a mocked API response.
+# check-upstream.sh — is there a newer upstream laravel/cli than our latest
+# published release? Purely latest-driven: upstream side comes from
+# resolve-upstream.sh (max of releases/latest and highest semver tag),
+# our side from this repo's own highest release tag — NOT from a
+# manually pinned version in pins.sh.
 #
-# Env:
-#   UPSTREAM_RELEASE_JSON  path to a saved GitHub API "latest release"
-#                          JSON response (skips the network call)
-#   UPSTREAM_API_URL       API endpoint (default: laravel/cli latest)
-#   UPSTREAM_TAG_COMMIT    pre-resolved commit for the latest tag
-#                          (skips git ls-remote; for tests)
-#   GH_TOKEN               optional, raises API rate limit
+# Env: same mocks as resolve-upstream.sh, plus
+#   CURRENT_VERSION  override our latest released version (tests)
 #
-# Output (key=value lines, also appended to $GITHUB_OUTPUT when set):
-#   current=<pinned version>  latest=<upstream version>  tag=<tag>
-#   update_available=true|false
-#   commit=<tag commit>       (only when update_available=true)
+# Output (key=value, also appended to $GITHUB_OUTPUT when set):
+#   current=<our latest>  latest=<upstream>  tag=<tag>  commit=<sha>
+#   update_available=true|false + RUST_VERSION
 source "$(dirname "$0")/lib/common.sh"
 
-api_url="${UPSTREAM_API_URL:-https://api.github.com/repos/laravel/cli/releases/latest}"
+LARAVEL_VERSION_FALLBACK="$LARAVEL_VERSION"
+resolved="$("$ROOT_DIR/scripts/resolve-upstream.sh")"
+eval "$resolved"
+latest="$LARAVEL_VERSION"
+commit="$LARAVEL_COMMIT"
 
-if [[ -n "${UPSTREAM_RELEASE_JSON:-}" ]]; then
-  [[ -f "$UPSTREAM_RELEASE_JSON" ]] || die "UPSTREAM_RELEASE_JSON not found: $UPSTREAM_RELEASE_JSON"
-  json="$(cat "$UPSTREAM_RELEASE_JSON")"
-else
-  require_cmd curl
-  auth=()
-  [[ -n "${GH_TOKEN:-}" ]] && auth=(-H "Authorization: Bearer $GH_TOKEN")
-  json="$(curl -fsSL "${auth[@]}" -H 'Accept: application/vnd.github+json' "$api_url")" \
-    || die "failed to query upstream releases: $api_url"
+current="${CURRENT_VERSION:-}"
+if [[ -z "$current" ]]; then
+  current="$(git -C "$ROOT_DIR" tag --list 'v*' 2>/dev/null \
+    | sed -n 's/^v\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\).*/\1/p' \
+    | sort -V | tail -1 || true)"
 fi
-
-require_cmd python3
-tag="$(printf '%s' "$json" | python3 -c \
-  'import json,sys; print(json.load(sys.stdin).get("tag_name",""))')" \
-  || die "could not parse upstream release JSON"
-[[ -n "$tag" ]] || die "upstream release JSON has no tag_name"
-latest="${tag#v}"
-[[ "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] || die "unexpected upstream tag: $tag"
+# No local tags (shallow/offline): fall back to the generated record.
+[[ -n "$current" ]] || current="$LARAVEL_VERSION_FALLBACK"
 
 emit() {
   printf '%s=%s\n' "$1" "$2"
@@ -45,27 +35,17 @@ emit() {
   return 0
 }
 
-emit current "$LARAVEL_VERSION"
+emit current "$current"
 emit latest "$latest"
-emit tag "$tag"
+emit tag "v$latest"
+emit commit "$commit"
+[[ -n "${RUST_VERSION:-}" ]] && emit rust_version "$RUST_VERSION"
 
-# Newer only if strictly greater in version order (never downgrade).
-newest="$(printf '%s\n%s\n' "$LARAVEL_VERSION" "$latest" | sort -V | tail -1)"
-if [[ "$latest" == "$LARAVEL_VERSION" || "$newest" != "$latest" ]]; then
+newest="$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -1)"
+if [[ "$latest" == "$current" || "$newest" != "$latest" ]]; then
   emit update_available false
-  log "upstream $latest <= pinned $LARAVEL_VERSION; nothing to do"
+  log "upstream $latest <= our latest release $current; nothing to do"
   exit 0
 fi
-
-commit="${UPSTREAM_TAG_COMMIT:-}"
-if [[ -z "$commit" ]]; then
-  require_cmd git
-  # Prefer the peeled commit for annotated tags, fall back to the ref.
-  commit="$(git ls-remote "$LARAVEL_REPO" "refs/tags/$tag^{}" | cut -f1)"
-  [[ -n "$commit" ]] || commit="$(git ls-remote "$LARAVEL_REPO" "refs/tags/$tag" | cut -f1)"
-fi
-[[ "$commit" =~ ^[0-9a-f]{40}$ ]] || die "could not resolve commit for upstream tag $tag"
-
 emit update_available true
-emit commit "$commit"
-log "upstream update available: $LARAVEL_VERSION -> $latest ($tag @ $commit)"
+log "upstream update available: $current -> $latest (v$latest @ $commit)"

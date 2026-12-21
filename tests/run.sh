@@ -64,10 +64,18 @@ rm -rf "$pages_tmp"
 mock="$(mktemp -d)"
 echo '{"tag_name":"v0.0.1"}' >"$mock/old.json"
 check "check-upstream: no downgrade" bash -c \
-  "UPSTREAM_RELEASE_JSON='$mock/old.json' bash '$ROOT_DIR/scripts/check-upstream.sh' | grep -q update_available=false"
+  "UPSTREAM_RELEASE_JSON='$mock/old.json' UPSTREAM_TAG_COMMIT=0123456789abcdef0123456789abcdef01234567 bash '$ROOT_DIR/scripts/check-upstream.sh' | grep -q update_available=false"
 echo '{"tag_name":"v99.0.0"}' >"$mock/new.json"
 check "check-upstream: newer detected" bash -c \
   "UPSTREAM_RELEASE_JSON='$mock/new.json' UPSTREAM_TAG_COMMIT=0123456789abcdef0123456789abcdef01234567 bash '$ROOT_DIR/scripts/check-upstream.sh' | grep -q update_available=true"
+check "resolve-upstream: latest version+commit" bash -c \
+  "UPSTREAM_RELEASE_JSON='$mock/new.json' UPSTREAM_TAG_COMMIT=0123456789abcdef0123456789abcdef01234567 bash '$ROOT_DIR/scripts/resolve-upstream.sh' | grep -qx 'LARAVEL_VERSION=99.0.0'"
+# Stale releases/latest (v0.2.7) must not hide newer tags (v0.5.5).
+echo '{"tag_name":"v0.2.7"}' >"$mock/stale.json"
+check "resolve-upstream: tag leg beats stale release" bash -c \
+  "UPSTREAM_RELEASE_JSON='$mock/stale.json' UPSTREAM_TAGS='v0.2.7 v0.5.5 v0.5.4' UPSTREAM_TAG_COMMIT=0123456789abcdef0123456789abcdef01234567 bash '$ROOT_DIR/scripts/resolve-upstream.sh' | grep -qx 'LARAVEL_VERSION=0.5.5'"
+check "check-upstream: current is our release, not pin" bash -c \
+  "CURRENT_VERSION=0.5.5 UPSTREAM_RELEASE_JSON='$mock/stale.json' UPSTREAM_TAGS='v0.5.5' UPSTREAM_TAG_COMMIT=0123456789abcdef0123456789abcdef01234567 bash '$ROOT_DIR/scripts/check-upstream.sh' | grep -q update_available=false"
 rm -rf "$mock"
 
 # make-apt-repo.sh with a dummy .deb (skips gracefully without dpkg-deb).
